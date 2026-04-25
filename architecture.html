@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>TalentRadar — Architecture Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0f;color:#f0eff8;font-family:'DM Sans',sans-serif;padding:40px 24px 60px;min-height:100vh}
+.shell{max-width:900px;margin:0 auto}
+h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px}
+h1 span{color:#7c6dfa}
+.sub{font-family:'DM Mono',monospace;font-size:13px;color:#5c5878;margin-bottom:40px}
+
+/* flow */
+.flow{display:flex;flex-direction:column;align-items:center;gap:0}
+.stage-box{width:100%;max-width:640px;border-radius:14px;padding:20px 24px;position:relative}
+.s1{background:#1a1030;border:1px solid rgba(124,109,250,0.4)}
+.s2{background:#0f1a12;border:1px solid rgba(34,211,160,0.35)}
+.s3{background:#1a140a;border:1px solid rgba(245,158,11,0.35)}
+.s4{background:#111018;border:1px solid rgba(168,85,247,0.4)}
+.s5{background:#0d1a12;border:1px solid rgba(34,211,160,0.5)}
+
+.stage-num{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;margin-bottom:6px;opacity:0.7}
+.stage-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;margin-bottom:8px}
+.stage-desc{font-size:13px;color:#9994bb;line-height:1.6;margin-bottom:10px}
+.stage-io{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.io-tag{font-family:'DM Mono',monospace;font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid}
+.io-in{border-color:rgba(124,109,250,0.4);color:#7c6dfa;background:rgba(124,109,250,0.08)}
+.io-out{border-color:rgba(34,211,160,0.4);color:#22d3a0;background:rgba(34,211,160,0.08)}
+
+.arrow{width:2px;height:32px;background:linear-gradient(to bottom,rgba(124,109,250,0.5),rgba(124,109,250,0.2));margin:0 auto;position:relative}
+.arrow::after{content:'▼';position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);color:#7c6dfa;font-size:12px}
+
+/* scoring */
+.scoring{margin-top:48px}
+.scoring h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:20px}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.score-card{background:#111118;border:1px solid #2a2a38;border-radius:12px;padding:20px}
+.score-card h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:8px}
+.score-card p{font-size:13px;color:#9994bb;line-height:1.6;margin-bottom:10px}
+.score-factors{display:flex;flex-direction:column;gap:6px}
+.factor{display:flex;align-items:center;gap:10px;font-size:12px;font-family:'DM Mono',monospace;color:#9994bb}
+.factor-bar{height:4px;border-radius:2px;flex:1;background:#2a2a38;overflow:hidden}
+.factor-fill{height:100%;border-radius:2px}
+
+.formula{background:#111118;border:1px solid rgba(124,109,250,0.3);border-radius:12px;padding:20px;text-align:center;margin-bottom:24px}
+.formula-text{font-family:'DM Mono',monospace;font-size:18px;color:#f0eff8;margin-bottom:8px}
+.formula-sub{font-size:13px;color:#5c5878;font-family:'DM Mono',monospace}
+
+/* sample io */
+.sample{margin-top:48px}
+.sample h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:20px}
+.io-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.io-box{background:#111118;border:1px solid #2a2a38;border-radius:12px;padding:20px}
+.io-box h3{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #2a2a38}
+pre{font-family:'DM Mono',monospace;font-size:11px;color:#9994bb;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.highlight{color:#22d3a0}
+.highlight2{color:#7c6dfa}
+.highlight3{color:#f59e0b}
+
+.candidate-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(42,42,56,0.5);font-size:12px}
+.candidate-row:last-child{border-bottom:none}
+.c-name2{font-family:'Syne',sans-serif;font-weight:700}
+.c-scores{display:flex;gap:8px;font-family:'DM Mono',monospace;font-size:11px}
+.cs-g{color:#22d3a0}
+.cs-a{color:#f59e0b}
+.cs-r{color:#f43f5e}
+
+@media(max-width:600px){
+  .score-grid,.io-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <h1>Talent<span>Radar</span> — Architecture</h1>
+  <div class="sub">AI-Powered Talent Scouting & Engagement Agent · Catalyst Hackathon 2026</div>
+
+  <!-- Flow diagram -->
+  <div class="flow">
+
+    <div class="stage-box s1">
+      <div class="stage-num">STAGE 01 — INPUT</div>
+      <div class="stage-title" style="color:#7c6dfa">📄 Job Description Parser</div>
+      <div class="stage-desc">Recruiter pastes a raw Job Description. Claude AI extracts structured information: role title, seniority level, required skills, years of experience, and location preferences.</div>
+      <div class="stage-io">
+        <span class="io-tag io-in">IN: Raw JD text</span>
+        <span class="io-tag io-out">OUT: title, skills[], seniority, yearsExp, location</span>
+      </div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="stage-box s2">
+      <div class="stage-num">STAGE 02 — DISCOVERY</div>
+      <div class="stage-title" style="color:#22d3a0">🔍 Candidate Discovery & Matching</div>
+      <div class="stage-desc">12 candidate profiles from the database are evaluated against the parsed JD. Each candidate receives a Match Score (0–100) based on skills overlap, experience level, and seniority fit. Full explainability: matched skills and missing skills are listed for every candidate.</div>
+      <div class="stage-io">
+        <span class="io-tag io-in">IN: Parsed JD + Candidate DB</span>
+        <span class="io-tag io-out">OUT: matchScore, matchedSkills[], missingSkills[], reason</span>
+      </div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="stage-box s3">
+      <div class="stage-num">STAGE 03 — OUTREACH</div>
+      <div class="stage-title" style="color:#f59e0b">💬 Conversational Outreach (Simulated)</div>
+      <div class="stage-desc">For the top 5 matched candidates, a realistic recruiter–candidate conversation is simulated. The chat probes availability, notice period, enthusiasm, and role expectations. Claude plays both sides realistically — not every candidate is excited. Interest Score is derived from the conversation.</div>
+      <div class="stage-io">
+        <span class="io-tag io-in">IN: Top 5 candidates + JD context</span>
+        <span class="io-tag io-out">OUT: conversation[], interestScore, interestReason</span>
+      </div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="stage-box s4">
+      <div class="stage-num">STAGE 04 — SCORING</div>
+      <div class="stage-title" style="color:#a855f7">📊 Combined Scoring Engine</div>
+      <div class="stage-desc">Match Score and Interest Score are combined using a weighted formula to produce a final Combined Score. Candidates are sorted in descending order of Combined Score to produce the final ranked shortlist.</div>
+      <div class="stage-io">
+        <span class="io-tag io-in">IN: matchScore + interestScore</span>
+        <span class="io-tag io-out">OUT: combinedScore = (match×0.6) + (interest×0.4)</span>
+      </div>
+    </div>
+
+    <div class="arrow"></div>
+
+    <div class="stage-box s5">
+      <div class="stage-num">OUTPUT</div>
+      <div class="stage-title" style="color:#22d3a0">✅ Ranked Shortlist — Ready to Act</div>
+      <div class="stage-desc">Recruiter receives a ranked table of top 5 candidates with Match %, Interest %, Combined Score, notice period, and full chat transcripts. Matched and missing skills are highlighted for explainability.</div>
+      <div class="stage-io">
+        <span class="io-tag io-out">OUT: Ranked shortlist with scores, chats, skill breakdown</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scoring logic -->
+  <div class="scoring">
+    <h2>Scoring Logic</h2>
+
+    <div class="formula">
+      <div class="formula-text">Combined Score = (Match Score × 0.60) + (Interest Score × 0.40)</div>
+      <div class="formula-sub">Match is weighted higher — but genuine interest significantly impacts ranking</div>
+    </div>
+
+    <div class="score-grid">
+      <div class="score-card">
+        <h3 style="color:#22d3a0">Match Score (0–100)</h3>
+        <p>Evaluates how well the candidate's profile aligns with the job requirements.</p>
+        <div class="score-factors">
+          <div class="factor">
+            <span style="min-width:110px">Skills overlap</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:50%;background:#22d3a0"></div></div>
+            <span>50%</span>
+          </div>
+          <div class="factor">
+            <span style="min-width:110px">Experience yrs</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:30%;background:#22d3a0"></div></div>
+            <span>30%</span>
+          </div>
+          <div class="factor">
+            <span style="min-width:110px">Seniority fit</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:20%;background:#22d3a0"></div></div>
+            <span>20%</span>
+          </div>
+        </div>
+      </div>
+      <div class="score-card">
+        <h3 style="color:#7c6dfa">Interest Score (0–100)</h3>
+        <p>Derived from simulated conversation — assesses genuine candidate interest.</p>
+        <div class="score-factors">
+          <div class="factor">
+            <span style="min-width:110px">Enthusiasm</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:35%;background:#7c6dfa"></div></div>
+            <span>35%</span>
+          </div>
+          <div class="factor">
+            <span style="min-width:110px">Availability</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:30%;background:#7c6dfa"></div></div>
+            <span>30%</span>
+          </div>
+          <div class="factor">
+            <span style="min-width:110px">Role alignment</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:20%;background:#7c6dfa"></div></div>
+            <span>20%</span>
+          </div>
+          <div class="factor">
+            <span style="min-width:110px">Expectations</span>
+            <div class="factor-bar"><div class="factor-fill" style="width:15%;background:#7c6dfa"></div></div>
+            <span>15%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sample I/O -->
+  <div class="sample">
+    <h2>Sample Input & Output</h2>
+    <div class="io-grid">
+      <div class="io-box">
+        <h3>📥 Sample Input — Job Description</h3>
+        <pre><span class="highlight2">Role:</span> Senior React Developer
+<span class="highlight2">Location:</span> Remote / Bangalore
+<span class="highlight2">Experience:</span> 4+ years
+<span class="highlight2">Compensation:</span> ₹25–38 LPA
+
+<span class="highlight2">Required Skills:</span>
+• React + TypeScript
+• Redux / Zustand
+• Node.js
+• GraphQL or REST APIs
+• AWS cloud services
+• Jest / RTL testing</pre>
+      </div>
+      <div class="io-box">
+        <h3>⚙️ Parsed JD Output</h3>
+        <pre>{
+  <span class="highlight2">"title"</span>: <span class="highlight">"Senior React Developer"</span>,
+  <span class="highlight2">"seniority"</span>: <span class="highlight">"Senior"</span>,
+  <span class="highlight2">"yearsExp"</span>: <span class="highlight3">4</span>,
+  <span class="highlight2">"location"</span>: <span class="highlight">"Remote/Bangalore"</span>,
+  <span class="highlight2">"skills"</span>: [
+    <span class="highlight">"React"</span>, <span class="highlight">"TypeScript"</span>,
+    <span class="highlight">"Node.js"</span>, <span class="highlight">"GraphQL"</span>,
+    <span class="highlight">"AWS"</span>, <span class="highlight">"Jest"</span>, <span class="highlight">"Redux"</span>
+  ]
+}</pre>
+      </div>
+      <div class="io-box">
+        <h3>🔍 Candidate Scoring Output</h3>
+        <pre>{
+  <span class="highlight2">"name"</span>: <span class="highlight">"Kavya Reddy"</span>,
+  <span class="highlight2">"matchScore"</span>: <span class="highlight3">85</span>,
+  <span class="highlight2">"matchedSkills"</span>: [
+    <span class="highlight">"React"</span>, <span class="highlight">"TypeScript"</span>,
+    <span class="highlight">"Node.js"</span>, <span class="highlight">"Jest"</span>, <span class="highlight">"Redux"</span>
+  ],
+  <span class="highlight2">"missingSkills"</span>: [<span class="highlight">"GraphQL"</span>, <span class="highlight">"AWS"</span>],
+  <span class="highlight2">"matchReason"</span>: <span class="highlight">"Strong React &
+  TypeScript skills, 4 years
+  experience matches. Immediate
+  joiner is a major plus."</span>
+}</pre>
+      </div>
+      <div class="io-box">
+        <h3>✅ Final Ranked Shortlist</h3>
+        <div class="candidate-row">
+          <div><div class="c-name2">#1 Kavya Reddy</div><div style="font-size:11px;color:#5c5878;font-family:'DM Mono',monospace">Immediate · React Dev</div></div>
+          <div class="c-scores"><span class="cs-g">M:85%</span><span class="cs-g">I:95%</span><span class="cs-g">89</span></div>
+        </div>
+        <div class="candidate-row">
+          <div><div class="c-name2">#2 Priya Sharma</div><div style="font-size:11px;color:#5c5878;font-family:'DM Mono',monospace">30 days · Sr Frontend</div></div>
+          <div class="c-scores"><span class="cs-g">M:92%</span><span class="cs-g">I:82%</span><span class="cs-g">88</span></div>
+        </div>
+        <div class="candidate-row">
+          <div><div class="c-name2">#3 Arjun Mehta</div><div style="font-size:11px;color:#5c5878;font-family:'DM Mono',monospace">Immediate · Full Stack</div></div>
+          <div class="c-scores"><span class="cs-g">M:78%</span><span class="cs-g">I:88%</span><span class="cs-g">82</span></div>
+        </div>
+        <div class="candidate-row">
+          <div><div class="c-name2">#4 Divya Krishnan</div><div style="font-size:11px;color:#5c5878;font-family:'DM Mono',monospace">Immediate · React Dev</div></div>
+          <div class="c-scores"><span class="cs-a">M:65%</span><span class="cs-g">I:85%</span><span class="cs-a">73</span></div>
+        </div>
+        <div class="candidate-row">
+          <div><div class="c-name2">#5 Rahul Nair</div><div style="font-size:11px;color:#5c5878;font-family:'DM Mono',monospace">90 days · Backend Eng</div></div>
+          <div class="c-scores"><span class="cs-r">M:48%</span><span class="cs-r">I:35%</span><span class="cs-r">43</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

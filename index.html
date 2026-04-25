@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TalentRadar — AI Recruiting Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0f;--bg2:#111118;--bg3:#1a1a24;--border:#2a2a38;--accent:#7c6dfa;--accent2:#a855f7;--green:#22d3a0;--amber:#f59e0b;--red:#f43f5e;--text:#f0eff8;--text2:#9994bb;--text3:#5c5878;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;padding:0 0 60px}
+.shell{max-width:1000px;margin:0 auto;padding:0 24px}
+header{padding:32px 0 36px;display:flex;align-items:center;gap:14px}
+.logo{width:38px;height:38px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.brand{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-0.5px}
+.brand span{color:var(--accent)}
+.htag{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-left:auto}
+.stages{display:flex;gap:8px;margin-bottom:32px;flex-wrap:wrap}
+.pill{padding:6px 14px;border-radius:999px;font-size:12px;font-family:'DM Mono',monospace;border:1px solid var(--border);color:var(--text3);display:inline-flex;align-items:center;gap:7px;transition:all 0.3s}
+.pill.active{border-color:var(--accent);color:var(--accent);background:rgba(124,109,250,0.1)}
+.pill.done{border-color:var(--green);color:var(--green);background:rgba(34,211,160,0.08)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:26px;margin-bottom:18px}
+h2{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:4px}
+.sub{font-size:13px;color:var(--text2);font-family:'DM Mono',monospace;margin-bottom:18px}
+textarea{width:100%;height:180px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;resize:vertical;outline:none;line-height:1.7}
+textarea:focus{border-color:var(--accent)}
+.btns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+button{padding:11px 20px;border-radius:9px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all 0.2s}
+.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-main:hover{opacity:0.85}
+.btn-out{background:transparent;border:1px solid var(--border);color:var(--text2);font-size:12px;padding:9px 14px}
+.btn-out:hover{border-color:var(--accent);color:var(--accent)}
+.spin{width:36px;height:36px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.notice-box{background:rgba(124,109,250,0.08);border:1px solid rgba(124,109,250,0.2);border-radius:9px;padding:12px 16px;font-size:13px;color:var(--text2);margin-bottom:18px;font-family:'DM Mono',monospace}
+table{width:100%;border-collapse:collapse}
+th{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:13px 14px;border-bottom:1px solid rgba(42,42,56,0.4);font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.015)}
+.rank{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'DM Mono',monospace;font-size:12px}
+.r1{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.4)}
+.r2{background:rgba(255,255,255,0.05);color:var(--text2);border:1px solid var(--border)}
+.r3{background:rgba(255,255,255,0.03);color:var(--text3);border:1px solid var(--border)}
+.bar-wrap{height:4px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;width:100px}
+.bar{height:100%;border-radius:2px;background:var(--green)}
+.ibadge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:'DM Mono',monospace;padding:3px 9px;border-radius:999px}
+.i-hi{background:rgba(34,211,160,0.1);color:var(--green);border:1px solid rgba(34,211,160,0.3)}
+.i-mi{background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.3)}
+.i-lo{background:rgba(244,63,94,0.1);color:#f87171;border:1px solid rgba(244,63,94,0.3)}
+.stag{display:inline-block;font-size:11px;font-family:'DM Mono',monospace;padding:2px 8px;border-radius:4px;margin:2px;border:1px solid rgba(124,109,250,0.3);color:var(--accent);background:rgba(124,109,250,0.07)}
+.stag-x{border-color:rgba(244,63,94,0.3)!important;color:#f87171!important;background:rgba(244,63,94,0.05)!important}
+.chat-box{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+.chat-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-size:12px;font-family:'Syne',sans-serif;font-weight:800;color:#fff;flex-shrink:0}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:80%;padding:10px 13px;border-radius:11px;font-size:13px;line-height:1.6}
+.msg-r{background:rgba(124,109,250,0.13);border:1px solid rgba(124,109,250,0.22);align-self:flex-start}
+.msg-c{background:rgba(255,255,255,0.04);border:1px solid var(--border);align-self:flex-end}
+.msg-lbl{font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:3px}
+.ptag{padding:4px 11px;border-radius:999px;font-size:12px;font-family:'DM Mono',monospace;border:1px solid;display:inline-block;margin:3px}
+.pt-s{border-color:rgba(124,109,250,0.4);color:var(--accent);background:rgba(124,109,250,0.08)}
+.pt-l{border-color:rgba(245,158,11,0.4);color:var(--amber);background:rgba(245,158,11,0.08)}
+.pt-loc{border-color:rgba(34,211,160,0.4);color:var(--green);background:rgba(34,211,160,0.08)}
+.stitle{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;margin-bottom:14px;margin-top:28px}
+.sample-label{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:8px;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="logo">⚡</div>
+    <div class="brand">Talent<span>Radar</span></div>
+    <div class="htag">AI RECRUITING AGENT v1.0</div>
+  </header>
+  <div class="stages">
+    <span class="pill active" id="s1"><span class="dot"></span>01. JD Parsing</span>
+    <span class="pill" id="s2"><span class="dot"></span>02. Candidate Matching</span>
+    <span class="pill" id="s3"><span class="dot"></span>03. Chat Outreach</span>
+    <span class="pill" id="s4"><span class="dot"></span>04. Ranked Shortlist</span>
+  </div>
+  <div class="card" id="inputcard">
+    <h2>Paste your Job Description</h2>
+    <div class="sub">The agent will parse, match candidates, simulate conversations, and return a ranked shortlist.</div>
+    <textarea id="jd" placeholder="Paste the full job description here..."></textarea>
+    <div class="btns">
+      <button class="btn-main" onclick="runAgent()">⚡ Run Agent</button>
+    </div>
+    <div class="sample-label">— or load a sample JD —</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-out" onclick="loadSample('react')">⚛ Senior React Developer</button>
+      <button class="btn-out" onclick="loadSample('data')">🤖 Data Scientist</button>
+      <button class="btn-out" onclick="loadSample('devops')">☁ DevOps Engineer</button>
+    </div>
+  </div>
+  <div class="card" id="loader" style="display:none">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px">
+      <div class="spin"></div>
+      <div style="text-align:center">
+        <div id="lmsg" style="font-family:'DM Mono',monospace;font-size:14px;color:var(--text2)"></div>
+        <div id="lsub" style="font-size:12px;color:var(--text3);margin-top:4px"></div>
+      </div>
+    </div>
+  </div>
+  <div id="results" style="display:none"></div>
+</div>
+<script>
+const SAMPLES={
+  react:`Senior React Developer — Remote / Bangalore\n\nWe're a fast-growing B2B SaaS startup looking for an experienced React developer.\n\nRequirements:\n• 4+ years with React and TypeScript\n• State management (Redux, Zustand)\n• Node.js backend experience\n• GraphQL or REST APIs\n• AWS cloud services\n• Jest/RTL testing\n\nCompensation: 25-38 LPA | Location: Remote-first, optional Bangalore`,
+  data:`Senior Data Scientist — Remote / Hyderabad\n\nA leading AI company is looking for a Data Scientist to build ML models at scale.\n\nRequirements:\n• 4+ years in Data Science or ML\n• Strong Python, Pandas, NumPy\n• TensorFlow or PyTorch\n• SQL and data pipelines\n• A/B testing and statistics\n• MLOps or model deployment\n\nCompensation: 28-42 LPA | Location: Remote / Hyderabad`,
+  devops:`Senior DevOps Engineer — Fully Remote\n\nA high-growth fintech is hiring a DevOps Engineer to manage cloud infrastructure.\n\nRequirements:\n• 5+ years DevOps / Platform Engineering\n• Kubernetes and Docker\n• Terraform or Ansible\n• AWS or GCP\n• CI/CD pipelines\n• Python or Bash scripting\n\nCompensation: 30-45 LPA | Location: Fully Remote`
+};
+const DATA={
+  react:{
+    parsed:{title:"Senior React Developer",level:"Senior",exp:"4+",loc:"Remote / Bangalore",skills:["React","TypeScript","Node.js","GraphQL","AWS","Jest","Redux"]},
+    candidates:[
+      {av:"KR",name:"Kavya Reddy",role:"React Developer",exp:"4 yrs",match:85,interest:95,combined:89,notice:"Immediate",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["React","TypeScript","Node.js","Jest","Redux"],missing:["GraphQL","AWS"],reason:"Strong React & TypeScript skills, 4 years experience matches perfectly. Immediate joiner is a major plus.",msgs:[{r:"recruiter",t:"Hello Kavya! Your profile is a strong match for our Senior React Developer role — remote-first, 25-38 LPA. Are you currently exploring?"},{r:"candidate",t:"Yes! I've been actively looking for 2 weeks. Remote-first is exactly what I want and the stack sounds perfect."},{r:"recruiter",t:"Wonderful! When can you start if selected?"},{r:"candidate",t:"Immediately — I've served my notice already. Very motivated to get started!"}]},
+      {av:"PS",name:"Priya Sharma",role:"Senior Frontend Engineer",exp:"6 yrs",match:92,interest:82,combined:88,notice:"30 days",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["React","TypeScript","Node.js","GraphQL","AWS","Jest","Redux"],missing:[],reason:"All 7 skills matched. 6 years experience exceeds requirements. Ex-Flipkart product background is strong.",msgs:[{r:"recruiter",t:"Hi Priya! Your profile is an excellent match for our Senior React Developer role. Would you be open to a conversation?"},{r:"candidate",t:"Hi! Yes, I'm open. I love my current role but I'm curious about remote-first opportunities."},{r:"recruiter",t:"The role involves leading frontend architecture. What's your notice period?"},{r:"candidate",t:"30 days. I'd want strong tech culture and a step up in scope — tell me more about growth opportunities."}]},
+      {av:"AM",name:"Arjun Mehta",role:"Full Stack Developer",exp:"4 yrs",match:78,interest:88,combined:82,notice:"Immediate",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["React","Node.js","Jest"],missing:["TypeScript","GraphQL","AWS"],reason:"Good React and Node.js skills. Lacks TypeScript depth but shows strong willingness to learn.",msgs:[{r:"recruiter",t:"Hi Arjun! Your startup background caught our eye. We have a Senior React role — remote, 25-38 LPA. Interested?"},{r:"candidate",t:"Definitely! I've shipped 3 products from scratch. Between jobs now so timing is perfect."},{r:"recruiter",t:"The role is TypeScript-heavy. How's your TS experience?"},{r:"candidate",t:"Used it on 2 projects — not expert level yet, but practicing daily. Happy to do a tech round!"}]},
+      {av:"DK",name:"Divya Krishnan",role:"React Developer",exp:"3 yrs",match:65,interest:85,combined:73,notice:"Immediate",ic:"i-hi",il:"High Interest",mc:"var(--amber)",matched:["React","Jest"],missing:["TypeScript","GraphQL","AWS","Node.js"],reason:"Strong React basics but 3 years vs 4+ required. Missing several key skills. High enthusiasm compensates partially.",msgs:[{r:"recruiter",t:"Hi Divya! Solid React profile. We have a Senior React Developer role — remote, 25-38 LPA. Open to exploring?"},{r:"candidate",t:"Yes! I've been wanting to move to a product company and I've been learning TypeScript on the side."},{r:"recruiter",t:"The role needs 4+ years. You have 3 — how do you bridge that gap?"},{r:"candidate",t:"I've led features end to end already. I'd love a chance to prove myself. Fast learner!"}]},
+      {av:"RN",name:"Rahul Nair",role:"Backend Engineer",exp:"7 yrs",match:48,interest:35,combined:43,notice:"90 days",ic:"i-lo",il:"Low Interest",mc:"var(--red)",matched:["AWS","Node.js"],missing:["React","TypeScript","GraphQL","Jest","Redux"],reason:"Strong engineer but wrong specialization. Backend-focused, limited React experience. 90-day notice is a concern.",msgs:[{r:"recruiter",t:"Hi Rahul! We have a Senior React Developer role — remote-first. Open to a frontend-focused position?"},{r:"candidate",t:"Thanks but frontend isn't really my area. I'm primarily a backend engineer."},{r:"recruiter",t:"Could the comp range change your mind?"},{r:"candidate",t:"I'd need a backend-focused role. My notice is also 90 days. I'd suggest looking at stronger React profiles."}]}
+    ]
+  },
+  data:{
+    parsed:{title:"Senior Data Scientist",level:"Senior",exp:"4+",loc:"Remote / Hyderabad",skills:["Python","TensorFlow","PyTorch","SQL","MLOps","A/B Testing","Pandas"]},
+    candidates:[
+      {av:"SC",name:"Sarah Chen",role:"ML Engineer",exp:"5 yrs",match:94,interest:78,combined:87,notice:"60 days",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["Python","TensorFlow","PyTorch","MLOps","SQL"],missing:["A/B Testing"],reason:"PhD-level ML expertise. Ex-DeepMind intern. Covers 6/7 required skills with deep model development specialization.",msgs:[{r:"recruiter",t:"Hi Sarah! Your ML background is exceptional. We have a Senior Data Scientist role — remote, 28-42 LPA. Interested?"},{r:"candidate",t:"Interesting! I'm open to the right opportunity. Applied ML is my passion — tell me about the problem space."},{r:"recruiter",t:"We're building recommendation and personalization models at scale. Notice period?"},{r:"candidate",t:"60 days. If the problems are genuinely challenging and the team is strong, I'd seriously consider it."}]},
+      {av:"OH",name:"Omar Hassan",role:"Data Scientist",exp:"5 yrs",match:89,interest:85,combined:87,notice:"30 days",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["Python","SQL","A/B Testing","Pandas"],missing:["PyTorch","MLOps"],reason:"Ex-Amazon recommendation engine experience. Strong A/B testing and statistical skills. Actively exploring.",msgs:[{r:"recruiter",t:"Hello Omar! Your Amazon experience looks great for our Senior DS role. Are you exploring?"},{r:"candidate",t:"Yes, looking for about a month. I want a role with more ML depth than my current position."},{r:"recruiter",t:"We do heavy experimentation and model building. Notice period?"},{r:"candidate",t:"30 days. I'm excited — the blend of experimentation and ML modeling is exactly what I'm after!"}]},
+      {av:"MV",name:"Meera Varma",role:"Data Analyst",exp:"3 yrs",match:58,interest:90,combined:71,notice:"Immediate",ic:"i-hi",il:"High Interest",mc:"var(--amber)",matched:["Python","SQL","Pandas","A/B Testing"],missing:["TensorFlow","PyTorch","MLOps"],reason:"Strong analytics foundation but lacks deep ML framework experience. Very eager, immediate joiner.",msgs:[{r:"recruiter",t:"Hi Meera! You have strong Python and SQL skills. We have a Data Scientist role — remote, 28-42 LPA."},{r:"candidate",t:"Absolutely yes! This is exactly the role I've been working towards. I'm learning PyTorch right now."},{r:"recruiter",t:"The role needs deep ML framework experience. How far along are you?"},{r:"candidate",t:"I've built 3 personal projects and completed 2 ML courses. I can join immediately and I'm a fast learner!"}]},
+      {av:"AO",name:"Aisha Okonkwo",role:"AI/ML Consultant",exp:"9 yrs",match:72,interest:55,combined:65,notice:"60 days",ic:"i-mi",il:"Moderate",mc:"var(--amber)",matched:["Python","SQL","A/B Testing"],missing:["TensorFlow","PyTorch","MLOps","Pandas"],reason:"Senior consulting background. More cloud-focused than pure data science. Moderate fit overall.",msgs:[{r:"recruiter",t:"Hi Aisha! Your AI consulting background is impressive. We have a Senior Data Scientist role — remote, 28-42 LPA."},{r:"candidate",t:"What percentage of the role is pure modelling vs infrastructure?"},{r:"recruiter",t:"About 70% modelling, 30% infrastructure. Does that interest you?"},{r:"candidate",t:"I could work with that. 60-day notice and I'd want to understand team structure better before committing."}]},
+      {av:"VS",name:"Vikram Singh",role:"iOS Developer",exp:"5 yrs",match:12,interest:20,combined:15,notice:"30 days",ic:"i-lo",il:"Low Interest",mc:"var(--red)",matched:[],missing:["Python","TensorFlow","PyTorch","SQL","MLOps","A/B Testing","Pandas"],reason:"Mobile developer with no data science skills. Complete mismatch for this role.",msgs:[{r:"recruiter",t:"Hi Vikram! We have a Data Scientist role — would you consider a transition?"},{r:"candidate",t:"Thanks but I'm an iOS developer. Data science is a completely different field with no overlap with my skills."},{r:"recruiter",t:"We could support a transition if you're motivated to pivot."},{r:"candidate",t:"I appreciate it but I'm happy in mobile development. This isn't the right fit for me."}]}
+    ]
+  },
+  devops:{
+    parsed:{title:"Senior DevOps Engineer",level:"Senior",exp:"5+",loc:"Fully Remote",skills:["Kubernetes","Docker","Terraform","AWS","CI/CD","Python","Ansible"]},
+    candidates:[
+      {av:"MW",name:"Marcus Williams",role:"Platform Engineer",exp:"8 yrs",match:96,interest:72,combined:86,notice:"45 days",ic:"i-hi",il:"High Interest",mc:"var(--green)",matched:["Kubernetes","Docker","Terraform","AWS","CI/CD","Python","Ansible"],missing:[],reason:"Perfect skill match — all 7 skills covered. 8 years experience far exceeds requirements. Built infra serving 50M users.",msgs:[{r:"recruiter",t:"Hi Marcus! Your platform engineering background is exactly what we need for a Senior DevOps role — fully remote, 30-45 LPA."},{r:"candidate",t:"Interesting. I'm open to the right opportunity. What scale of infrastructure are we talking?"},{r:"recruiter",t:"Fintech platform, high availability, multi-region AWS. Notice period?"},{r:"candidate",t:"45 days. Sounds interesting — I've built infra for 50M users. What's the current pain point you're solving?"}]},
+      {av:"AO",name:"Aisha Okonkwo",role:"Cloud Architect",exp:"9 yrs",match:88,interest:65,combined:79,notice:"60 days",ic:"i-mi",il:"Moderate",mc:"var(--green)",matched:["Kubernetes","Terraform","AWS","Docker"],missing:["Ansible","CI/CD","Python"],reason:"Certified on all 3 clouds. Strong architectural background. Slightly overqualified but strong fit for senior scope.",msgs:[{r:"recruiter",t:"Hi Aisha! Your multi-cloud background looks great for our Senior DevOps role. Open to exploring?"},{r:"candidate",t:"Possibly. I'm consulting but a full-time role could work if the scope is senior enough. Team size?"},{r:"recruiter",t:"You'd be lead DevOps, building the platform from scratch. 30-45 LPA, fully remote."},{r:"candidate",t:"Interesting scope. 60-day notice though. I'd want to understand the product roadmap before deciding."}]},
+      {av:"RN",name:"Rahul Nair",role:"Backend Engineer",exp:"7 yrs",match:65,interest:45,combined:57,notice:"90 days",ic:"i-mi",il:"Moderate",mc:"var(--amber)",matched:["AWS","Docker","Python"],missing:["Kubernetes","Terraform","Ansible","CI/CD"],reason:"Strong backend engineer with cloud exposure. Lacks dedicated DevOps tooling. 90-day notice is a concern.",msgs:[{r:"recruiter",t:"Hi Rahul! Your AWS and backend skills could translate well to DevOps. Remote, 30-45 LPA. Interested?"},{r:"candidate",t:"I've thought about platform engineering. I have AWS and Docker but limited Kubernetes experience."},{r:"recruiter",t:"Kubernetes is core to this role. How quickly could you ramp up?"},{r:"candidate",t:"2-3 months to get comfortable with K8s at production scale. Notice is also 90 days which may be too long."}]},
+      {av:"AM",name:"Arjun Mehta",role:"Full Stack Developer",exp:"4 yrs",match:42,interest:50,combined:45,notice:"Immediate",ic:"i-mi",il:"Moderate",mc:"var(--red)",matched:["Docker","CI/CD"],missing:["Kubernetes","Terraform","Ansible","AWS"],reason:"Developer with basic CI/CD exposure. Not a strong DevOps match but shows willingness to transition.",msgs:[{r:"recruiter",t:"Hi Arjun! You've worked with Docker and CI/CD. Would you consider moving towards DevOps?"},{r:"candidate",t:"I've been curious about DevOps but I'm a developer at heart. What would the transition look like?"},{r:"recruiter",t:"We need strong Kubernetes and Terraform from day one. Do you have those?"},{r:"candidate",t:"Not deeply, no. I could learn but might not ramp fast enough for this role. Worth discussing though!"}]},
+      {av:"SC",name:"Sarah Chen",role:"ML Engineer",exp:"5 yrs",match:28,interest:22,combined:26,notice:"60 days",ic:"i-lo",il:"Low Interest",mc:"var(--red)",matched:["Python"],missing:["Kubernetes","Terraform","Docker","Ansible","CI/CD","AWS"],reason:"ML Engineer — completely different specialization. Only Python overlaps. Not suitable for DevOps role.",msgs:[{r:"recruiter",t:"Hi Sarah! We have a Senior DevOps role — fully remote, great comp. Would you consider it?"},{r:"candidate",t:"I'm an ML engineer — DevOps is quite different. I don't have Kubernetes or infrastructure experience."},{r:"recruiter",t:"Your Python skills are strong — could you pivot to infrastructure?"},{r:"candidate",t:"Too far from my career direction. I'd rather go deeper in ML than pivot to DevOps."}]}
+    ]
+  }
+};
+function detectType(t){const l=t.toLowerCase();if(l.includes('data scien')||l.includes('pytorch')||l.includes('tensorflow')||l.includes('machine learning'))return'data';if(l.includes('devops')||l.includes('kubernetes')||l.includes('terraform')||l.includes('platform engineer'))return'devops';return'react';}
+function loadSample(type){document.getElementById('jd').value=SAMPLES[type];}
+function setStage(s){
+  ['s1','s2','s3','s4'].forEach(id=>document.getElementById(id).className='pill');
+  if(s==='parsing'){document.getElementById('s1').className='pill active';}
+  if(s==='matching'){document.getElementById('s1').className='pill done';document.getElementById('s2').className='pill active';}
+  if(s==='chatting'){['s1','s2'].forEach(id=>document.getElementById(id).className='pill done');document.getElementById('s3').className='pill active';}
+  if(s==='results'){['s1','s2','s3','s4'].forEach(id=>document.getElementById(id).className='pill done');}
+}
+async function runAgent(){
+  const jd=document.getElementById('jd').value.trim();
+  if(!jd)return;
+  const type=detectType(jd);
+  const d=DATA[type];
+  document.getElementById('inputcard').style.display='none';
+  document.getElementById('loader').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('results').innerHTML='';
+  const steps=[
+    {msg:"Parsing job description...",sub:"Extracting skills, seniority, requirements",ms:1400,stage:'parsing'},
+    {msg:"Scanning candidate database...",sub:"Evaluating 12 profiles against JD",ms:1400,stage:'matching'},
+    {msg:`Scoring ${d.candidates[0].name}...`,sub:"Matching skills and experience",ms:750,stage:'matching'},
+    {msg:`Scoring ${d.candidates[1].name}...`,sub:"Matching skills and experience",ms:700,stage:'matching'},
+    {msg:`Scoring ${d.candidates[2].name}...`,sub:"Matching skills and experience",ms:650,stage:'matching'},
+    {msg:`Scoring ${d.candidates[3].name}...`,sub:"Matching skills and experience",ms:650,stage:'matching'},
+    {msg:`Scoring ${d.candidates[4].name}...`,sub:"Matching skills and experience",ms:600,stage:'matching'},
+    {msg:`Simulating outreach to ${d.candidates[0].name}...`,sub:"Generating conversation, assessing interest",ms:950,stage:'chatting'},
+    {msg:`Simulating outreach to ${d.candidates[1].name}...`,sub:"Generating conversation, assessing interest",ms:900,stage:'chatting'},
+    {msg:`Simulating outreach to ${d.candidates[2].name}...`,sub:"Generating conversation, assessing interest",ms:850,stage:'chatting'},
+    {msg:`Simulating outreach to ${d.candidates[3].name}...`,sub:"Generating conversation, assessing interest",ms:800,stage:'chatting'},
+    {msg:`Simulating outreach to ${d.candidates[4].name}...`,sub:"Generating conversation, assessing interest",ms:750,stage:'chatting'},
+    {msg:"Calculating combined scores...",sub:"60% Match + 40% Interest = Final ranking",ms:700,stage:'results'},
+  ];
+  for(const step of steps){
+    document.getElementById('lmsg').textContent=step.msg;
+    document.getElementById('lsub').textContent=step.sub;
+    setStage(step.stage);
+    await new Promise(r=>setTimeout(r,step.ms));
+  }
+  document.getElementById('loader').style.display='none';
+  document.getElementById('results').style.display='block';
+  renderResults(d);
+}
+function renderResults(d){
+  const p=d.parsed;
+  const skillTags=p.skills.map(s=>`<span class="ptag pt-s">${s}</span>`).join('');
+  const rows=d.candidates.map((c,i)=>{
+    const rc=i===0?'r1':i===1?'r2':'r3';
+    return`<tr><td><div class="rank ${rc}">${i+1}</div></td><td><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">${c.name}</div><div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px">${c.role} · ${c.exp}</div></td><td><div style="font-family:'DM Mono',monospace;font-size:18px;color:${c.mc}">${c.match}%</div><div class="bar-wrap"><div class="bar" style="width:${c.match}%"></div></div></td><td><span class="ibadge ${c.ic}">● ${c.il} (${c.interest}%)</span></td><td><div style="font-family:'DM Mono',monospace;font-size:18px;color:${c.mc}">${c.combined}</div></td><td style="font-family:'DM Mono',monospace;color:var(--text2);font-size:12px">${c.notice}</td></tr>`;
+  }).join('');
+  const chats=d.candidates.map((c,i)=>{
+    const msgs=c.msgs.map(m=>`<div><div class="msg-lbl">${m.r==='recruiter'?'🤖 Recruiter':'👤 '+c.name.split(' ')[0]}</div><div class="msg ${m.r==='recruiter'?'msg-r':'msg-c'}">${m.t}</div></div>`).join('');
+    const matched=c.matched.map(s=>`<span class="stag">${s}</span>`).join('');
+    const missing=c.missing.map(s=>`<span class="stag stag-x">✗ ${s}</span>`).join('');
+    return`<div class="chat-box"><div class="chat-top"><div class="avatar">${c.av}</div><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:14px">#${i+1} ${c.name} <span style="color:var(--text3);font-weight:400">— ${c.role}</span></div><div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px">Match: <span style="color:${c.mc}">${c.match}%</span> · Interest: <span style="color:${c.mc}">${c.interest}%</span> · ${c.reason}</div></div></div><div class="msgs">${msgs}</div><div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">${matched}${missing}</div></div>`;
+  }).join('');
+  document.getElementById('results').innerHTML=`
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:start;flex-wrap:wrap;gap:12px"><div><h2>✓ JD Parsed — ${p.title}</h2><div class="sub">${p.level} · ${p.exp}+ years · ${p.loc}</div></div><button class="btn-out" onclick="reset()">↩ New Search</button></div><div style="margin-top:4px">${skillTags}<span class="ptag pt-l">${p.level}</span><span class="ptag pt-loc">${p.loc}</span></div></div>
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800">Ranked Shortlist</div><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);background:var(--bg3);padding:4px 10px;border-radius:999px;border:1px solid var(--border)">5 candidates</span></div><div class="notice-box">Combined Score = 60% Match Score + 40% Interest Score</div><table><thead><tr><th>#</th><th>Candidate</th><th>Match Score</th><th>Interest Score</th><th>Combined</th><th>Notice</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="stitle">Outreach Conversations</div>${chats}`;
+}
+function reset(){
+  document.getElementById('inputcard').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('results').innerHTML='';
+  document.getElementById('jd').value='';
+  ['s1','s2','s3','s4'].forEach(id=>document.getElementById(id).className='pill');
+  document.getElementById('s1').className='pill active';
+}
+</script>
+</body>
+</html>
