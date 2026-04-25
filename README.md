@@ -3,7 +3,7 @@
 > Catalyst Hackathon 2026 Submission
 
 ## Live Demo
-🚀 [Project Site URL — add your Vercel link here]
+🚀 https://talent-radar-theta.vercel.app
 📹 [Demo Video — add your Loom link here]
 
 ---
