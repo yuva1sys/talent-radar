@@ -4,7 +4,11 @@
 
 ## Live Demo
 🚀 https://talent-radar-theta.vercel.app
-📹 [Demo Video — add your Loom link here]
+
+---
+
+## Demo Video
+📹 https://www.loom.com/share/06f4737eccb541ae9b7cbea54bc3e763
 
 ---
 
